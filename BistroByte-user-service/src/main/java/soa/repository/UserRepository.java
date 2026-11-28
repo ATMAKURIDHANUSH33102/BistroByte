@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+// user service repository to store the user data
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
