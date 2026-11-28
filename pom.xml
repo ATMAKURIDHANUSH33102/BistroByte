@@ -3,19 +3,19 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.dinesync</groupId>
-    <artifactId>dinesync-parent</artifactId>
+    <groupId>com.bistrobyte</groupId>
+    <artifactId>bistrobyte-parent</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
-    <name>DineSync Hospitality Microservices Parent</name>
+    <name>BistroByte Hospitality Microservices Parent</name>
     <description>PS002 — Multi-Channel Restaurant Management and Kitchen Execution System</description>
 
     <modules>
-        <module>dinesync-eureka-server</module>
-        <module>dinesync-api-gateway</module>
-        <module>dinesync-user-service</module>
-        <module>dinesync-menu-service</module>
-        <module>dinesync-order-service</module>
+        <module>BistroByte-eureka-server</module>
+        <module>BistroByte-api-gateway</module>
+        <module>BistroByte-user-service</module>
+        <module>BistroByte-menu-service</module>
+        <module>BistroByte-order-service</module>
     </modules>
 
     <properties>

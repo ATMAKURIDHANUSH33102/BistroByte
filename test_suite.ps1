@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Continue"
 
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "       DINESYNC HOSPITALITY MICROSERVICES - FULL RUNTIME TEST SUITE           " -ForegroundColor Yellow
+Write-Host "      BISTROBYTE HOSPITALITY MICROSERVICES - FULL RUNTIME TEST SUITE          " -ForegroundColor Yellow
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # -----------------------------------------------------------------------------

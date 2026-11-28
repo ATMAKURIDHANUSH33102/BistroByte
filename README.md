@@ -1,9 +1,9 @@
 # BistroByte Hospitality — Multi-Channel Restaurant Management & Kitchen Execution System
 **Project Code:** PS002  
 **Architecture:** Microservices Architecture (Spring Boot 3.3.4, Java 17, Spring Cloud 2023.0.3, PostgreSQL)  
-# DineSync — Multi-Channel Restaurant Operations & Kitchen Management System
+# BistroByte — Multi-Channel Restaurant Operations & Kitchen Management System
 **Project Code:** PS002 — Multi-Channel Restaurant Management & Kitchen Execution System  
-**Product Name:** DineSync  
+**Product Name:** BistroByte  
 **Architecture:** 5 Independent Spring Boot Microservices (Spring Boot 3.3.4, Java 17, Spring Cloud 2023.0.3, PostgreSQL)  
 **Package Convention:** Skill-Style Base Package `soa.*` (`soa.controller`, `soa.service`, `soa.repository`, `soa.entity`, `soa.dto`, `soa.config`, `soa.security`, `soa.exception`)  
 **Target Review:** University SOA Programming & Microservices Review-1  
@@ -14,7 +14,7 @@
 
 BistroByte Hospitality is a real-time, multi-channel restaurant management and kitchen execution backend system. It automates operations across **Dine-in**, **Takeaway**, and **Delivery** ordering channels with:
 - **Centralized Service Discovery** (Netflix Eureka Server on Port `8761`)
-**DineSync** is a real-time, multi-channel restaurant management and kitchen execution backend system. It automates operations across **Dine-in**, **Takeaway**, and **Delivery** ordering channels with:
+**BistroByte** is a real-time, multi-channel restaurant management and kitchen execution backend system. It automates operations across **Dine-in**, **Takeaway**, and **Delivery** ordering channels with:
 - **Centralized Service Discovery** (Netflix Eureka Server on Port `8761`, application name `eurekaserver`)
 - **Unified Entry Point & Routing** (Spring Cloud Gateway on Port `8000`)
 - **Role-Based JWT Security** (`CUSTOMER`, `STAFF`, `ADMIN`) with BCrypt password hashing
@@ -36,16 +36,16 @@ BistroByte Hospitality is a real-time, multi-channel restaurant management and k
                                              │ (Port 8000)
                                              ▼
                           ┌─────────────────────────────────────┐
-                          │        bistrobyte-api-gateway       │
-                          │        dinesync-api-gateway         │
+                          │        BistroByte-api-gateway       │
+                          │        BistroByte-api-gateway       │
                           └──────┬───────────┬───────────┬──────┘
                                  │           │           │
      ┌───────────────────────────┘           │           └───────────────────────────┐
      │ /api/users/**                         │ /api/menu/**                          │ /api/orders/**
      ▼                                       ▼                                       ▼
 ┌─────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐
-│  bistrobyte-user-service│     │ bistrobyte-menu-service │     │ bistrobyte-order-service│
-│  dinesync-user-service  │     │  dinesync-menu-service  │     │  dinesync-order-service │
+│  BistroByte-user-service│     │ BistroByte-menu-service │     │ BistroByte-order-service│
+│  BistroByte-user-service│     │ BistroByte-menu-service │     │ BistroByte-order-service│
 │       (Port 8081)       │     │       (Port 8082)       │     │       (Port 8083)       │
 └────────────┬────────────┘     └────────────┬────────────┘     └────────────┬────────────┘
              │                               │ ◄─────────────────────────────┤ (RestClient via Eureka)
@@ -57,8 +57,8 @@ BistroByte Hospitality is a real-time, multi-channel restaurant management and k
                                              ▲
                                              │ Service Discovery (Port 8761)
                                 ┌────────────┴────────────┐
-                                │ bistrobyte-eureka-server│
-                                │  dinesync-eureka-server │
+                                │ BistroByte-eureka-server│
+                                │ BistroByte-eureka-server│
                                 └─────────────────────────┘
 ```
 
@@ -66,18 +66,18 @@ BistroByte Hospitality is a real-time, multi-channel restaurant management and k
 
 | Service | Port | Database | Responsibilities |
 |---|---|---|---|
-| **bistrobyte-eureka-server** | `8761` | None | Service Registry & Discovery Dashboard (`http://localhost:8761`) |
-| **bistrobyte-api-gateway** | `8000` | None | Single entry point, routing (`lb://`), global CORS, Header propagation |
-| **bistrobyte-user-service** | `8081` | `dinesync` | User Registration, BCrypt password hashing, JWT issuance, User lookup |
-| **bistrobyte-menu-service** | `8082` | `dinesync` | Menu CRUD, Dynamic item availability toggle (`/availability`), category filtering |
-| **bistrobyte-order-service** | `8083` | `dinesync` | Multi-channel orders (`DINE_IN`, `TAKEAWAY`, `DELIVERY`), sold-out check, tracking |
+| **BistroByte-eureka-server** | `8761` | None | Service Registry & Discovery Dashboard (`http://localhost:8761`) |
+| **BistroByte-api-gateway** | `8000` | None | Single entry point, routing (`lb://`), global CORS, Header propagation |
+| **BistroByte-user-service** | `8081` | `dinesync` | User Registration, BCrypt password hashing, JWT issuance, User lookup |
+| **BistroByte-menu-service** | `8082` | `dinesync` | Menu CRUD, Dynamic item availability toggle (`/availability`), category filtering |
+| **BistroByte-order-service** | `8083` | `dinesync` | Multi-channel orders (`DINE_IN`, `TAKEAWAY`, `DELIVERY`), sold-out check, tracking |
 | Service | Port | Database | Responsibilities | Package Structure |
 |---|---|---|---|---|
-| **dinesync-eureka-server** | `8761` | None | Service Registry & Discovery Dashboard (`http://localhost:8761`) | `soa.Application` |
-| **dinesync-api-gateway** | `8000` | None | Single entry point, routing (`lb://`), global CORS, Header propagation | `soa.Application`, `soa.controller`, `soa.service` |
-| **dinesync-user-service** | `8081` | `dinesync` | User Registration, BCrypt password hashing, JWT issuance, User lookup | `soa.*` (controller, service, repository, entity, dto, security, config, exception) |
-| **dinesync-menu-service** | `8082` | `dinesync` | Menu CRUD, Dynamic item availability toggle (`/availability`), category filtering | `soa.*` (controller, service, repository, entity, dto, config, security, exception) |
-| **dinesync-order-service** | `8083` | `dinesync` | Multi-channel orders (`DINE_IN`, `TAKEAWAY`, `DELIVERY`), sold-out check, tracking | `soa.*` (controller, service, repository, entity, dto, config, security, exception) |
+| **BistroByte-eureka-server** | `8761` | None | Service Registry & Discovery Dashboard (`http://localhost:8761`) | `soa.Application` |
+| **BistroByte-api-gateway** | `8000` | None | Single entry point, routing (`lb://`), global CORS, Header propagation | `soa.Application`, `soa.controller`, `soa.service` |
+| **BistroByte-user-service** | `8081` | `dinesync` | User Registration, BCrypt password hashing, JWT issuance, User lookup | `soa.*` (controller, service, repository, entity, dto, security, config, exception) |
+| **BistroByte-menu-service** | `8082` | `dinesync` | Menu CRUD, Dynamic item availability toggle (`/availability`), category filtering | `soa.*` (controller, service, repository, entity, dto, config, security, exception) |
+| **BistroByte-order-service** | `8083` | `dinesync` | Multi-channel orders (`DINE_IN`, `TAKEAWAY`, `DELIVERY`), sold-out check, tracking | `soa.*` (controller, service, repository, entity, dto, config, security, exception) |
 
 ---
 
@@ -125,17 +125,17 @@ Each microservice is a **standard independent Maven project** that can be import
 2. Go to **File -> Import... -> Maven -> Existing Maven Projects**.
 3. Set **Root Directory** to `D:\Soa_Project`.
 4. Select all 5 projects (and root POM if desired):
-   - `bistrobyte-eureka-server`
-   - `bistrobyte-api-gateway`
-   - `bistrobyte-user-service`
-   - `bistrobyte-menu-service`
-   - `bistrobyte-order-service`
+   - `BistroByte-eureka-server`
+   - `BistroByte-api-gateway`
+   - `BistroByte-user-service`
+   - `BistroByte-menu-service`
+   - `BistroByte-order-service`
 4. Select all 5 projects (and root POM):
-   - `dinesync-eureka-server`
-   - `dinesync-api-gateway`
-   - `dinesync-user-service`
-   - `dinesync-menu-service`
-   - `dinesync-order-service`
+   - `BistroByte-eureka-server`
+   - `BistroByte-api-gateway`
+   - `BistroByte-user-service`
+   - `BistroByte-menu-service`
+   - `BistroByte-order-service`
 5. Click **Finish**.
 6. Set the `DB_PASSWORD` environment variable in STS Run Configurations or use default `root`:
    - *Right click project -> Run As -> Run Configurations... -> Environment tab -> Add `DB_PASSWORD`*.
@@ -145,11 +145,11 @@ Each microservice is a **standard independent Maven project** that can be import
    3. `MenuServiceApplication` (Port 8082)
    4. `OrderServiceApplication` (Port 8083)
    5. `ApiGatewayApplication` (Port 8000)
-   1. `dinesync-eureka-server` (`soa.Application` on Port 8761)
-   2. `dinesync-user-service` (`soa.Application` on Port 8081)
-   3. `dinesync-menu-service` (`soa.Application` on Port 8082)
-   4. `dinesync-order-service` (`soa.Application` on Port 8083)
-   5. `dinesync-api-gateway` (`soa.Application` on Port 8000)
+   1. `BistroByte-eureka-server` (`soa.Application` on Port 8761)
+   2. `BistroByte-user-service` (`soa.Application` on Port 8081)
+   3. `BistroByte-menu-service` (`soa.Application` on Port 8082)
+   4. `BistroByte-order-service` (`soa.Application` on Port 8083)
+   5. `BistroByte-api-gateway` (`soa.Application` on Port 8000)
 
 ### Option B: Quick Start via Command Line
 Run the included launcher scripts from the project root:
@@ -162,28 +162,28 @@ Run the included launcher scripts from the project root:
 $env:DB_PASSWORD = "root"
 
 # 1. Start Eureka Server
-cd bistrobyte-eureka-server
-cd dinesync-eureka-server
+cd BistroByte-eureka-server
+cd BistroByte-eureka-server
 ..\mvnw.cmd spring-boot:run
 
 # 2. In a new terminal, start User Service
-cd bistrobyte-user-service
-cd dinesync-user-service
+cd BistroByte-user-service
+cd BistroByte-user-service
 ..\mvnw.cmd spring-boot:run
 
 # 3. In a new terminal, start Menu Service
-cd bistrobyte-menu-service
-cd dinesync-menu-service
+cd BistroByte-menu-service
+cd BistroByte-menu-service
 ..\mvnw.cmd spring-boot:run
 
 # 4. In a new terminal, start Order Service
-cd bistrobyte-order-service
-cd dinesync-order-service
+cd BistroByte-order-service
+cd BistroByte-order-service
 ..\mvnw.cmd spring-boot:run
 
 # 5. In a new terminal, start API Gateway
-cd bistrobyte-api-gateway
-cd dinesync-api-gateway
+cd BistroByte-api-gateway
+cd BistroByte-api-gateway
 ..\mvnw.cmd spring-boot:run
 ```
 
@@ -230,7 +230,7 @@ On the first application startup, the services automatically seed demo records:
 ## 7. Review-1 Postman Demonstration Guide
 
 Import the ready-to-use Postman collection: `BistroByte_Postman_Collection.json`.
-Import the ready-to-use Postman collection: `DineSync_Postman_Collection.json`.
+Import the ready-to-use Postman collection: `BistroByte_Postman_Collection.json`.
 
 ### Scenario 1: Authentication & Role-Based Access
 1. **Login as Customer**:
@@ -277,7 +277,7 @@ Import the ready-to-use Postman collection: `DineSync_Postman_Collection.json`.
 ### Scenario 4: Kitchen Execution & Order Tracking
 1. **Customer Tracks Order**:
    - `GET http://localhost:8000/api/orders/{id}/track` -> Shows status `PLACED`, estimated 30 mins remaining, and timeline milestone: `"[PLACED] Order successfully received by BistroByte"`.
-   - `GET http://localhost:8000/api/orders/{id}/track` -> Shows status `PLACED`, estimated 30 mins remaining, and timeline milestone: `"[PLACED] Order successfully received by DineSync"`.
+   - `GET http://localhost:8000/api/orders/{id}/track` -> Shows status `PLACED`, estimated 30 mins remaining, and timeline milestone: `"[PLACED] Order successfully received by BistroByte"`.
 2. **Kitchen Staff Updates Status**:
    - Staff calls `PATCH http://localhost:8000/api/orders/{id}/status` with `{"status": "PREPARING"}`.
    - Then `{"status": "READY_FOR_PICKUP"}`.

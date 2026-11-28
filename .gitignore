@@ -49,3 +49,16 @@ tmp/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Frontend / Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+coverage/
+
+# Environment files
+.env
+.env.*
+!.env.example
