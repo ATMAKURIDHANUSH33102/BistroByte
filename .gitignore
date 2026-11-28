@@ -62,3 +62,13 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Terraform & AWS secrets / keys
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+*.pem
+*.key
