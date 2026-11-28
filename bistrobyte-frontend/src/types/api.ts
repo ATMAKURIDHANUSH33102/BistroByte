@@ -106,6 +106,7 @@ export interface OrderItemRequest {
 export interface CreateOrderRequest {
   channel: OrderChannel
   chefType?: ChefType
+  loyaltyPointsToRedeem?: number
   items: OrderItemRequest[]
   tableNumber?: number
   deliveryAddress?: string
@@ -130,6 +131,9 @@ export interface Order {
   channel: OrderChannel
   status: OrderStatus
   chefType?: ChefType | null
+  subtotal?: number | null
+  loyaltyPointsRedeemed?: number | null
+  loyaltyDiscount?: number | null
   totalAmount: number
   tableNumber: number | null
   deliveryAddress: string | null
@@ -158,6 +162,26 @@ export interface OrderTracking {
 export interface OrderQuery {
   status?: OrderStatus
   channel?: OrderChannel
+}
+
+// ---- Loyalty (soa.dto.LoyaltyBalanceResponse / LoyaltyTransactionResponse) ----
+
+export interface LoyaltyBalance {
+  points: number
+  pointValue: number
+  currency: string
+}
+
+export type LoyaltyTransactionType = 'EARNED' | 'REDEEMED'
+
+export interface LoyaltyTransaction {
+  id: number
+  orderId: number | null
+  orderNumber: string | null
+  type: LoyaltyTransactionType
+  points: number
+  description: string
+  createdAt: string
 }
 
 // ---- Error bodies produced by the services' GlobalExceptionHandler ---------------

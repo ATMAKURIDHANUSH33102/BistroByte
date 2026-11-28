@@ -5,6 +5,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary'
 import { GuestOnly, RequireRole } from '../components/RouteGuards'
 import { AuthProvider } from '../context/AuthContext'
 import { CartProvider } from '../context/CartContext'
+import { LoyaltyProvider } from '../context/LoyaltyContext'
 import { ToastProvider } from '../context/ToastContext'
 import AuthLayout from '../layouts/AuthLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
@@ -108,10 +109,12 @@ export default function App() {
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <CartProvider>
-            <ScrollToTop />
-            <AppRoutes />
-          </CartProvider>
+          <LoyaltyProvider>
+            <CartProvider>
+              <ScrollToTop />
+              <AppRoutes />
+            </CartProvider>
+          </LoyaltyProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

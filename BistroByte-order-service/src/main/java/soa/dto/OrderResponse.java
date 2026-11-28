@@ -16,6 +16,9 @@ public class OrderResponse {
     private OrderChannel channel;
     private OrderStatus status;
     private ChefType chefType;
+    private BigDecimal subtotal;
+    private Integer loyaltyPointsRedeemed;
+    private BigDecimal loyaltyDiscount;
     private BigDecimal totalAmount;
     private Integer tableNumber;
     private String deliveryAddress;
@@ -108,6 +111,30 @@ public class OrderResponse {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public BigDecimal getSubtotal() {
+        return subtotal;
+    }
+
+    public void setSubtotal(BigDecimal subtotal) {
+        this.subtotal = subtotal;
+    }
+
+    public Integer getLoyaltyPointsRedeemed() {
+        return loyaltyPointsRedeemed;
+    }
+
+    public void setLoyaltyPointsRedeemed(Integer loyaltyPointsRedeemed) {
+        this.loyaltyPointsRedeemed = loyaltyPointsRedeemed;
+    }
+
+    public BigDecimal getLoyaltyDiscount() {
+        return loyaltyDiscount;
+    }
+
+    public void setLoyaltyDiscount(BigDecimal loyaltyDiscount) {
+        this.loyaltyDiscount = loyaltyDiscount;
     }
 
     public Integer getTableNumber() {

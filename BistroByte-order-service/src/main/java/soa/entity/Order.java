@@ -34,6 +34,16 @@ public class Order {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal subtotal;
+
+    private Integer loyaltyPointsRedeemed = 0;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal loyaltyDiscount = BigDecimal.ZERO;
+
+    private Boolean loyaltyPointsAwarded = false;
+
     private Integer tableNumber;
 
     private String deliveryAddress;
@@ -151,6 +161,38 @@ public class Order {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public BigDecimal getSubtotal() {
+        return subtotal;
+    }
+
+    public void setSubtotal(BigDecimal subtotal) {
+        this.subtotal = subtotal;
+    }
+
+    public Integer getLoyaltyPointsRedeemed() {
+        return loyaltyPointsRedeemed;
+    }
+
+    public void setLoyaltyPointsRedeemed(Integer loyaltyPointsRedeemed) {
+        this.loyaltyPointsRedeemed = loyaltyPointsRedeemed;
+    }
+
+    public BigDecimal getLoyaltyDiscount() {
+        return loyaltyDiscount;
+    }
+
+    public void setLoyaltyDiscount(BigDecimal loyaltyDiscount) {
+        this.loyaltyDiscount = loyaltyDiscount;
+    }
+
+    public Boolean getLoyaltyPointsAwarded() {
+        return loyaltyPointsAwarded;
+    }
+
+    public void setLoyaltyPointsAwarded(Boolean loyaltyPointsAwarded) {
+        this.loyaltyPointsAwarded = loyaltyPointsAwarded;
     }
 
     public Integer getTableNumber() {

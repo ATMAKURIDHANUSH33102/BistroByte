@@ -8,6 +8,7 @@ export interface CheckoutLine {
 export interface CheckoutDetails {
   channel: OrderChannel
   chefType?: ChefType | null
+  loyaltyPointsToRedeem?: number | null
   tableNumber?: number | null
   deliveryAddress?: string | null
   specialInstructions?: string | null
@@ -38,6 +39,10 @@ export function buildCreateOrderRequest(lines: CheckoutLine[], details: Checkout
   const instructions = details.specialInstructions?.trim()
   if (instructions) {
     request.specialInstructions = instructions
+  }
+
+  if (typeof details.loyaltyPointsToRedeem === 'number' && details.loyaltyPointsToRedeem > 0) {
+    request.loyaltyPointsToRedeem = Math.floor(details.loyaltyPointsToRedeem)
   }
 
   return request

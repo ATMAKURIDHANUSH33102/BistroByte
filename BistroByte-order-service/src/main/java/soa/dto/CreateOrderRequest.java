@@ -25,6 +25,8 @@ public class CreateOrderRequest {
 
     private ChefType chefType;
 
+    private Integer loyaltyPointsToRedeem;
+
     public CreateOrderRequest() {
     }
 
@@ -87,6 +89,14 @@ public class CreateOrderRequest {
 
     public void setChefType(ChefType chefType) {
         this.chefType = chefType;
+    }
+
+    public Integer getLoyaltyPointsToRedeem() {
+        return loyaltyPointsToRedeem;
+    }
+
+    public void setLoyaltyPointsToRedeem(Integer loyaltyPointsToRedeem) {
+        this.loyaltyPointsToRedeem = loyaltyPointsToRedeem;
     }
 }
 

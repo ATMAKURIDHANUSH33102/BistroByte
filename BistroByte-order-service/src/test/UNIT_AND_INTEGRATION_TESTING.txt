@@ -1,0 +1,77 @@
+BISTROBYTE ORDER SERVICE — UNIT AND INTEGRATION TESTING EVIDENCE
+================================================================
+
+1. Unit Test
+------------
+- Class & Method:
+  `soa.service.LoyaltyServiceTest#awardPointsForDeliveredOrder_awardsOnePointPerTenRupeesSpent`
+  (File: `BistroByte-order-service/src/test/java/soa/service/LoyaltyServiceTest.java`)
+- Purpose:
+  Verify in complete isolation (without starting the Spring Boot server or connecting to a real database) that `LoyaltyService.awardPointsForDeliveredOrder(Order)` awards 1 loyalty point per ₹10 spent when an order reaches `DELIVERED`, updates the customer's `LoyaltyAccount`, marks `loyaltyPointsAwarded = true`, and persists an `EARNED` `LoyaltyTransaction` linked to the order.
+
+2. Integration Test
+-------------------
+- Class & Method:
+  `soa.controller.OrderControllerIntegrationTest#createOrder_validDineInCustomerOrder_returnsCreatedOrderAndPersists`
+  (File: `BistroByte-order-service/src/test/java/soa/controller/OrderControllerIntegrationTest.java`)
+- Purpose:
+  Verify Spring Boot integration across Spring Security (`@WithMockUser` with `ROLE_CUSTOMER`), `OrderController`, `OrderService`, `LoyaltyService`, and `OrderRepository` (backed by in-memory H2 JPA) for `POST /api/orders` with a valid `DINE_IN` customer order, mocking only the external `MenuServiceClient`.
+
+3. Frameworks / Libraries Used
+------------------------------
+- JUnit 5 (`org.junit.jupiter:junit-jupiter`)
+- Mockito (`org.mockito:mockito-junit-jupiter` / `@Mock`, `@InjectMocks`, `@MockBean`)
+- AssertJ (`org.assertj.core.api.Assertions.assertThat`)
+- Spring Boot Test (`@SpringBootTest`, `@AutoConfigureMockMvc`)
+- Spring Test MockMvc (`org.springframework.test.web.servlet.MockMvc`)
+- Spring Security Test (`@WithMockUser`)
+- H2 In-Memory Database (`com.h2database:h2`, test scope)
+
+4. Exact Commands Used to Run the Tests
+---------------------------------------
+Working directory: `D:\Soa_proj_hack\Soa_Project\BistroByte-order-service`
+
+- Complete test suite:
+  `.\mvnw.cmd test`
+- Unit test individually:
+  `.\mvnw.cmd -Dtest=LoyaltyServiceTest test`
+- Integration test individually:
+  `.\mvnw.cmd -Dtest=OrderControllerIntegrationTest test`
+
+5. What Each Test Validates
+---------------------------
+- `LoyaltyServiceTest`:
+  - `order.getLoyaltyPointsAwarded()` is set to `true`.
+  - Existing account balance (`10` points) increases by `56` points (for ₹560.00 spent) to `66` points.
+  - `LoyaltyAccountRepository.save(...)` is invoked with the updated account.
+  - `LoyaltyTransactionRepository.save(...)` is invoked with a `LoyaltyTransaction` containing `customerUsername = "customer1"`, `orderId = 42`, `orderNumber = "ORD-1001"`, `type = EARNED`, and `points = 56`.
+- `OrderControllerIntegrationTest`:
+  - `POST /api/orders` returns HTTP `201 Created`.
+  - Response JSON contains `id`, non-empty `orderNumber`, `customerUsername = "customer1"`, `channel = "DINE_IN"`, `status = "PLACED"`, `chefType = "ITALIAN"`, `tableNumber = 5`, `specialInstructions = "Less spicy"`, `subtotal = 560.0`, `loyaltyPointsRedeemed = 0`, `loyaltyDiscount = 0`, `totalAmount = 560.0`, and `items[0]` details (`Chicken Biryani`, quantity `2`, subtotal `560.0`).
+  - `OrderRepository.findByCustomerUsername("customer1")` confirms the order was persisted.
+
+6. Expected Result
+------------------
+- Full suite (`.\mvnw.cmd test`): All 3 tests (`ApplicationTests`, `LoyaltyServiceTest`, `OrderControllerIntegrationTest`) pass with 0 failures and 0 errors.
+- Individual runs: Each test passes with 1 run, 0 failures, 0 errors.
+
+7. Actual Result
+----------------
+- `.\mvnw.cmd test` -> `BUILD SUCCESS` (`Tests run: 3, Failures: 0, Errors: 0, Skipped: 0`)
+- `.\mvnw.cmd -Dtest=LoyaltyServiceTest test` -> `BUILD SUCCESS` (`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`)
+- `.\mvnw.cmd -Dtest=OrderControllerIntegrationTest test` -> `BUILD SUCCESS` (`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`)
+
+8. Number of Tests Executed
+---------------------------
+- Complete suite: 3 (including the existing `ApplicationTests#contextLoads` plus the 2 new tests)
+- New tests created: 2
+
+9. Number Passed
+----------------
+- Complete suite: 3
+- New tests: 2
+
+10. Number Failed
+-----------------
+- Complete suite: 0
+- New tests: 0

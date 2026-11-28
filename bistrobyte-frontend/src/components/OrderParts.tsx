@@ -30,6 +30,20 @@ export function OrderItemsList({ order, tone = 'light' }: { order: Order; tone?:
           </li>
         ))}
       </ul>
+      {(order.loyaltyDiscount ?? 0) > 0 && (
+        <div className={cn('mt-2 space-y-1.5 border-t pt-3 text-sm', dark ? 'border-ink-700' : 'border-cream-200')}>
+          <div className="flex items-baseline justify-between">
+            <span className={dark ? 'text-ink-300' : 'text-ink-600'}>Subtotal</span>
+            <span className={cn('font-semibold tabular-nums', dark ? 'text-cream-100' : 'text-ink-800')}>
+              {formatCurrency(order.subtotal ?? order.totalAmount + (order.loyaltyDiscount ?? 0))}
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between text-basil-600">
+            <span>Bistro discount ({order.loyaltyPointsRedeemed ?? 0} pts)</span>
+            <span className="font-semibold tabular-nums">-{formatCurrency(order.loyaltyDiscount)}</span>
+          </div>
+        </div>
+      )}
       <div className={cn('mt-2 flex items-baseline justify-between border-t pt-4', dark ? 'border-ink-600' : 'border-cream-300')}>
         <span className={cn('text-sm font-semibold', dark ? 'text-ink-300' : 'text-ink-600')}>Total charged</span>
         <span className={cn('text-xl font-bold tabular-nums', dark ? 'text-cream-50' : 'text-ink-900')}>{formatCurrency(order.totalAmount)}</span>

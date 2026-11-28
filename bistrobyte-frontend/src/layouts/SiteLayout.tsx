@@ -1,10 +1,11 @@
-import { LayoutDashboard, LogOut, Menu, ShoppingBag, UserRound, X } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, ShoppingBag, Star, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CUSTOMER_NAV, type NavItem } from '../app/navigation'
 import { Button, ButtonLink, IconButton } from '../components/ui/Button'
 import { Logo } from '../components/ui/Brand'
 import { useAuth } from '../context/AuthContext'
+import { useLoyalty } from '../context/LoyaltyContext'
 import { ROLE_HOME } from '../utils/redirect'
 import { useCart } from '../context/CartContext'
 import { cn } from '../utils/format'
@@ -23,6 +24,7 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 /** Customer-facing shell: warm cream, editorial top navigation, full footer. */
 export default function SiteLayout() {
   const { user, logout } = useAuth()
+  const { balance } = useLoyalty()
   const { itemCount } = useCart()
   const navigate = useNavigate()
   const location = useLocation()
@@ -95,6 +97,14 @@ export default function SiteLayout() {
               )}
               {isCustomer && (
                 <>
+                  <Link
+                    to="/profile"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-saffron-50 px-3 py-1.5 text-xs font-bold text-saffron-700 ring-1 ring-saffron-200 transition hover:bg-saffron-100"
+                    title="View your Bistro points and history"
+                  >
+                    <Star className="size-3.5 fill-saffron-500 text-saffron-600" aria-hidden="true" />
+                    <span className="tabular-nums">{balance?.points ?? 0} Points</span>
+                  </Link>
                   <NavLink to="/profile" className={({ isActive }) => cn(navLinkClass({ isActive }), 'inline-flex items-center gap-2')}>
                     <UserRound className="size-4" aria-hidden="true" />
                     <span className="max-w-32 truncate">{user.username}</span>
@@ -155,9 +165,15 @@ export default function SiteLayout() {
               ))}
               {isCustomer && (
                 <li>
-                  <NavLink to="/profile" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-base font-semibold text-ink-800 hover:bg-cream-200">
-                    <UserRound className="size-5" aria-hidden="true" />
-                    Profile · {user.username}
+                  <NavLink to="/profile" className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-base font-semibold text-ink-800 hover:bg-cream-200">
+                    <span className="flex items-center gap-3">
+                      <UserRound className="size-5" aria-hidden="true" />
+                      Profile · {user.username}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-saffron-50 px-2.5 py-0.5 text-xs font-bold text-saffron-700 ring-1 ring-saffron-200 tabular-nums">
+                      <Star className="size-3.5 fill-saffron-500 text-saffron-600" aria-hidden="true" />
+                      {balance?.points ?? 0} Points
+                    </span>
                   </NavLink>
                 </li>
               )}

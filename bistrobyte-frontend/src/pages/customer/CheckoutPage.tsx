@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Ban, ChefHat, Hash, Info, MapPin, ShieldCheck, ShoppingBag } from 'lucide-react'
+import { ArrowLeft, Ban, ChefHat, Hash, Info, MapPin, ShieldCheck, ShoppingBag, Star } from 'lucide-react'
 import { startTransition, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
@@ -12,6 +12,7 @@ import { Button, ButtonLink } from '../../components/ui/Button'
 import { EmptyState, InlineAlert } from '../../components/ui/Feedback'
 import { TextAreaField, TextField } from '../../components/ui/Field'
 import { useCart } from '../../context/CartContext'
+import { useLoyalty } from '../../context/LoyaltyContext'
 import { useToast } from '../../context/ToastContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { CHEF_TYPES, ORDER_CHANNELS, type MenuItem, type OrderChannel } from '../../types/api'
@@ -70,10 +71,13 @@ async function checkAvailability(ids: number[]) {
 export default function CheckoutPage() {
   useDocumentTitle('Checkout')
   const cart = useCart()
+  const loyalty = useLoyalty()
   const navigate = useNavigate()
   const { notify } = useToast()
   const [check, setCheck] = useState<CheckState>({ status: 'checking' })
   const [submitError, setSubmitError] = useState<ApiError | null>(null)
+  const [useLoyaltyPoints, setUseLoyaltyPoints] = useState(false)
+  const [customPoints, setCustomPoints] = useState<string>('')
 
   const {
     register,
@@ -129,6 +133,15 @@ export default function CheckoutPage() {
   }
 
   const blocked = cart.blocked.length > 0
+  const availablePoints = loyalty.balance?.points ?? 0
+  const estimatedSubtotal = cart.estimatedTotal
+  const maxDiscountAllowed = Math.floor(estimatedSubtotal * 0.2 * 100) / 100
+  const maxPointsBySubtotal = Math.floor(maxDiscountAllowed * 10)
+  const maxUsablePoints = Math.min(availablePoints, maxPointsBySubtotal)
+  const parsedCustom = customPoints === '' ? maxUsablePoints : Math.max(0, Math.floor(Number(customPoints) || 0))
+  const pointsToRedeem = useLoyaltyPoints ? Math.min(parsedCustom, maxUsablePoints) : 0
+  const loyaltyDiscount = Math.floor(pointsToRedeem * 10) / 100
+  const estimatedFinalTotal = Math.max(0, estimatedSubtotal - loyaltyDiscount)
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null)
@@ -138,6 +151,7 @@ export default function CheckoutPage() {
       {
         channel: values.channel,
         chefType: values.chefType,
+        loyaltyPointsToRedeem: pointsToRedeem > 0 ? pointsToRedeem : undefined,
         tableNumber: values.channel === 'DINE_IN' ? Number(values.tableNumber) : null,
         deliveryAddress: values.deliveryAddress,
         specialInstructions: values.specialInstructions,
@@ -145,6 +159,7 @@ export default function CheckoutPage() {
     )
     try {
       const order = await orderApi.create(request)
+      loyalty.refresh()
       notify({ tone: 'success', title: 'Order placed', description: `Order ${order.orderNumber} is with the kitchen.` })
       // One transition: the cart empties as the confirmation page appears (no empty-checkout flash).
       startTransition(() => {
@@ -346,9 +361,78 @@ export default function CheckoutPage() {
             })}
           </ul>
 
-          <div className="mt-2 flex items-baseline justify-between border-t border-cream-300 pt-4">
-            <span className="text-sm font-semibold text-ink-700">Estimated total</span>
-            <span className="text-xl font-bold tabular-nums">{formatCurrency(cart.estimatedTotal)}</span>
+          <div className="mt-4 rounded-2xl border border-saffron-200 bg-saffron-50/70 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-ink-900">
+                  <Star className="size-4 fill-saffron-500 text-saffron-600" aria-hidden="true" />
+                  Use Bistro Points
+                </p>
+                <p className="mt-0.5 text-xs text-ink-600 tabular-nums">
+                  Available: <strong className="text-ink-900">{availablePoints} points</strong>
+                  {maxUsablePoints > 0 && ` · Max usable on this order: ${maxUsablePoints} pts (20%)`}
+                </p>
+              </div>
+              {maxUsablePoints > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUseLoyaltyPoints((prev) => {
+                      const next = !prev
+                      if (next) setCustomPoints(String(maxUsablePoints))
+                      return next
+                    })
+                  }}
+                  aria-pressed={useLoyaltyPoints}
+                  className={cn(
+                    'shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition',
+                    useLoyaltyPoints
+                      ? 'bg-ink-900 text-cream-50 hover:bg-ink-700'
+                      : 'border border-saffron-300 bg-cream-50 text-ink-900 hover:border-saffron-400',
+                  )}
+                >
+                  {useLoyaltyPoints ? 'Remove points' : `Use ${maxUsablePoints} points`}
+                </button>
+              )}
+            </div>
+            {useLoyaltyPoints && maxUsablePoints > 0 && (
+              <div className="mt-3 flex items-center gap-2">
+                <label htmlFor="loyalty-points-input" className="text-xs font-semibold text-ink-700">
+                  Points to redeem:
+                </label>
+                <input
+                  id="loyalty-points-input"
+                  type="number"
+                  min={0}
+                  max={maxUsablePoints}
+                  step={10}
+                  value={customPoints}
+                  onChange={(e) => setCustomPoints(e.target.value)}
+                  className="w-24 rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1 text-xs font-bold text-ink-900 tabular-nums"
+                />
+                <span className="text-xs text-ink-500">(100 pts = ₹10)</span>
+              </div>
+            )}
+            {availablePoints === 0 && (
+              <p className="mt-2 text-xs text-ink-500">Earn 1 point per ₹10 spent once your order is delivered.</p>
+            )}
+          </div>
+
+          <div className="mt-4 space-y-2 border-t border-cream-300 pt-4">
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="text-ink-600">Subtotal</span>
+              <span className="font-semibold tabular-nums">{formatCurrency(estimatedSubtotal)}</span>
+            </div>
+            {loyaltyDiscount > 0 && (
+              <div className="flex items-baseline justify-between text-sm text-basil-600">
+                <span>Bistro Discount ({pointsToRedeem} pts)</span>
+                <span className="font-semibold tabular-nums">-{formatCurrency(loyaltyDiscount)}</span>
+              </div>
+            )}
+            <div className="flex items-baseline justify-between border-t border-cream-200 pt-2">
+              <span className="text-sm font-semibold text-ink-700">Total</span>
+              <span className="text-xl font-bold tabular-nums">{formatCurrency(estimatedFinalTotal)}</span>
+            </div>
           </div>
           <p className="mt-3 flex gap-2 text-xs leading-relaxed text-ink-500">
             <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

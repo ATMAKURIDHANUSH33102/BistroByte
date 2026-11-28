@@ -30,7 +30,8 @@ public class OrderController {
             @Valid @RequestBody CreateOrderRequest request,
             Authentication authentication) {
         String username = authentication != null ? authentication.getName() : "anonymous";
-        OrderResponse response = orderService.createOrder(request, username);
+        String role = extractRole(authentication);
+        OrderResponse response = orderService.createOrder(request, username, role);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

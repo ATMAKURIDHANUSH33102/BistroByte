@@ -25,15 +25,24 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final MenuServiceClient menuServiceClient;
+    private final LoyaltyService loyaltyService;
     private final Random random = new Random();
 
-    public OrderService(OrderRepository orderRepository, MenuServiceClient menuServiceClient) {
+    public OrderService(OrderRepository orderRepository,
+                        MenuServiceClient menuServiceClient,
+                        LoyaltyService loyaltyService) {
         this.orderRepository = orderRepository;
         this.menuServiceClient = menuServiceClient;
+        this.loyaltyService = loyaltyService;
     }
 
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request, String customerUsername) {
+        return createOrder(request, customerUsername, "CUSTOMER");
+    }
+
+    @Transactional
+    public OrderResponse createOrder(CreateOrderRequest request, String customerUsername, String role) {
         // Channel-specific validations
         if (request.getChannel() == OrderChannel.DINE_IN && request.getTableNumber() == null) {
             throw new IllegalArgumentException("Table number is required for Dine-in orders");
@@ -84,8 +93,28 @@ public class OrderService {
             totalAmount = totalAmount.add(subtotal);
         }
 
-        order.setTotalAmount(totalAmount);
+        int requestedPoints = request.getLoyaltyPointsToRedeem() != null ? request.getLoyaltyPointsToRedeem() : 0;
+        if (requestedPoints > 0 && !"CUSTOMER".equals(role)) {
+            throw new AccessDeniedException("Only customers can redeem loyalty points on their own orders");
+        }
+
+        BigDecimal loyaltyDiscount = loyaltyService.validateAndCalculateDiscount(
+                customerUsername, requestedPoints, totalAmount);
+        BigDecimal finalTotal = totalAmount.subtract(loyaltyDiscount);
+        if (finalTotal.compareTo(BigDecimal.ZERO) < 0) {
+            finalTotal = BigDecimal.ZERO;
+        }
+
+        order.setSubtotal(totalAmount);
+        order.setLoyaltyPointsRedeemed(requestedPoints);
+        order.setLoyaltyDiscount(loyaltyDiscount);
+        order.setTotalAmount(finalTotal);
+        order.setLoyaltyPointsAwarded(false);
+
         Order saved = orderRepository.save(order);
+        if (requestedPoints > 0) {
+            loyaltyService.recordRedemption(customerUsername, saved, requestedPoints);
+        }
         return mapToResponse(saved);
     }
 
@@ -144,6 +173,9 @@ public class OrderService {
                 .orElseThrow(() -> new NoSuchElementException("Order not found with id: " + id));
 
         order.setStatus(newStatus);
+        if (newStatus == OrderStatus.DELIVERED) {
+            loyaltyService.awardPointsForDeliveredOrder(order);
+        }
         Order updated = orderRepository.save(order);
         return mapToResponse(updated);
     }
@@ -251,8 +283,11 @@ public class OrderService {
                 .collect(Collectors.toList());
 
         ChefType chefType = order.getChefType() != null ? order.getChefType() : ChefType.ANY;
+        BigDecimal subtotal = order.getSubtotal() != null ? order.getSubtotal() : order.getTotalAmount();
+        int loyaltyPointsRedeemed = order.getLoyaltyPointsRedeemed() != null ? order.getLoyaltyPointsRedeemed() : 0;
+        BigDecimal loyaltyDiscount = order.getLoyaltyDiscount() != null ? order.getLoyaltyDiscount() : BigDecimal.ZERO;
 
-        return new OrderResponse(
+        OrderResponse response = new OrderResponse(
                 order.getId(),
                 order.getOrderNumber(),
                 order.getCustomerUsername(),
@@ -267,6 +302,10 @@ public class OrderService {
                 order.getCreatedAt(),
                 order.getUpdatedAt()
         );
+        response.setSubtotal(subtotal);
+        response.setLoyaltyPointsRedeemed(loyaltyPointsRedeemed);
+        response.setLoyaltyDiscount(loyaltyDiscount);
+        return response;
     }
 }
 
