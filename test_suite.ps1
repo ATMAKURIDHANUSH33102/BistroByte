@@ -228,5 +228,5 @@ Write-Host "    Order Number: $($trackByNum.orderNumber) | Status: $($trackByNum
 
 Write-Host "`n================================================================================" -ForegroundColor Cyan
 Write-Host "       ALL 10 VERIFICATION CATEGORIES PASSED WITH 100% SUCCESS                  " -ForegroundColor Yellow
-Write-Host "================================================================================" -ForegroundColor Cyan
+Write-Host "=================================================================================" -ForegroundColor Cyan
 
